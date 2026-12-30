@@ -74,7 +74,22 @@ small{color:#aaa}
 </div>
 
 <div id="songs"></div>
+<button onclick="openImport()">📚 Импортировать песни</button>
 
+<div id="importBox" class="hidden">
+<h2>Массовое добавление</h2>
+<textarea id="importText" placeholder="Название песни — исполнитель
+
+Аккорды и текст песни
+
+===ПЕСНЯ===
+
+Следующая песня — исполнитель
+
+Аккорды и текст"></textarea>
+<button onclick="importSongs()">Добавить все песни</button>
+<button class="secondary" onclick="closeImport()">Отмена</button>
+</div>
 <div id="form" class="hidden">
 <h2 id="formTitle">Новая песня</h2>
 <input id="title" placeholder="Название — исполнитель">
