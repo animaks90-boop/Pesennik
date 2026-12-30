@@ -104,16 +104,27 @@ return next+suffix;
 }
 
 function showSongs(){
+let openedSong = null;
+
+function showSongs(){
 let q=document.getElementById('search').value.toLowerCase();
+
 let list=data.filter(s=>
 s.title.toLowerCase().includes(q)&&
 (filter==='all'||s.fav)
 );
+
 document.getElementById('songs').innerHTML=list.map(s=>{
 let shift=shifts[s.id]||0;
+let opened=openedSong===s.id;
+
 return `
 <div class="song">
-<h2>${escapeHTML(s.title)}</h2>
+<h2 onclick="toggleSong(${s.id})" style="cursor:pointer">
+${escapeHTML(s.title)} ${opened?'▲':'▼'}
+</h2>
+
+${opened?`
 <div class="tools">
 <button onclick="favorite(${s.id})">${s.fav?'⭐':'☆'}</button>
 <button onclick="changeKey(${s.id},-1)">− Тон</button>
@@ -123,8 +134,14 @@ return `
 </div>
 <small>Транспонирование: ${shift>0?'+':''}${shift} полутонов</small>
 <div class="chords">${escapeHTML(transpose(s.lyrics,shift))}</div>
+`:''}
 </div>`;
 }).join('')||'<p>Песен не найдено.</p>';
+}
+
+function toggleSong(id){
+openedSong=openedSong===id?null:id;
+showSongs();
 }
 
 function favorite(id){
