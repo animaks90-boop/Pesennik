@@ -5,26 +5,58 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Мой песенник</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#171717;color:white;font-family:Arial}
-header{background:#242424;padding:22px;text-align:center}
+body{
+ margin:0;background:#171717;color:white;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#242424;padding:22px;text-align:center
+}
 h1{color:#ffb52e;margin:0}
-main{padding:16px;max-width:700px;margin:auto}
-input,textarea,button{padding:13px;border:0;border-radius:8px;font-size:16px}
-input,textarea{width:100%;margin:7px 0;background:#333;color:white}
-textarea{min-height:180px;resize:vertical;font-family:monospace}
-button{background:#ffb52e;color:#171717;font-weight:bold;margin:4px;cursor:pointer}
+header p{color:#aaa}
+main{padding:15px;max-width:750px;margin:auto}
+input,textarea,button{
+ padding:13px;border:0;border-radius:9px;font-size:16px
+}
+input,textarea{
+ width:100%;margin:7px 0;background:#333;color:white
+}
+textarea{min-height:220px;resize:vertical;font-family:monospace}
+button{
+ background:#ffb52e;color:#171717;font-weight:bold;
+ margin:4px;cursor:pointer
+}
 .secondary{background:#444;color:white}
-.song{background:#252525;padding:15px;border-radius:12px;margin-top:15px}
-.chords{white-space:pre-wrap;line-height:1.9;font-size:16px}
-.song h2{color:#ffb52e}
-.tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.song{
+ background:#252525;border-radius:12px;
+ margin:13px 0;overflow:hidden
+}
+.song-head{
+ padding:17px;cursor:pointer;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px
+}
+.song-head h2{font-size:18px;margin:0;color:#ffb52e}
+.arrow{color:#ffb52e;font-size:20px}
+.song-body{padding:0 15px 16px}
+.chords{
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ line-height:1.9;font-size:16px
+}
+.tools{display:flex;flex-wrap:wrap;gap:4px}
 small{color:#aaa}
-#form{background:#242424;padding:15px;border-radius:12px;margin-top:20px}
+#form{
+ background:#242424;padding:15px;
+ border-radius:12px;margin:20px 0
+}
 .hidden{display:none}
+.empty{text-align:center;color:#aaa;padding:25px}
 </style>
 </head>
+
 <body>
 <header>
 <h1>🎸 МОЙ ПЕСЕННИК</h1>
@@ -32,11 +64,12 @@ small{color:#aaa}
 </header>
 
 <main>
-<input id="search" placeholder="🔍 Найти песню или исполнителя">
+
+<input id="search" placeholder="🔍 Поиск песни или исполнителя">
 
 <div class="tools">
-<button onclick="filter='all';showSongs()">Все песни</button>
-<button onclick="filter='fav';showSongs()">⭐ Избранное</button>
+<button onclick="setFilter('all')">Все песни</button>
+<button onclick="setFilter('fav')">⭐ Избранное</button>
 <button onclick="newSong()">＋ Добавить песню</button>
 </div>
 
@@ -45,26 +78,31 @@ small{color:#aaa}
 <div id="form" class="hidden">
 <h2 id="formTitle">Новая песня</h2>
 <input id="title" placeholder="Название — исполнитель">
-<textarea id="lyrics" placeholder="Текст песни и аккорды"></textarea>
+<textarea id="lyrics" placeholder="Вставь текст песни и аккорды"></textarea>
 <button onclick="saveSong()">Сохранить</button>
 <button class="secondary" onclick="closeForm()">Отмена</button>
 </div>
+
 </main>
 
 <script>
+
 const initialSongs=[
 {
-id:1,title:"Кино — Кукушка",
+id:1,
+title:"Кино — Кукушка",
 lyrics:"Am        C\nПесен ещё ненаписанных сколько\nG          Dm\nСкажи, кукушка, пропой\nAm          C\nВ городе мне жить или на выселках\nG          Dm\nКамнем лежать или гореть звездой",
 fav:false
 },
 {
-id:2,title:"ДДТ — Что такое осень",
+id:2,
+title:"ДДТ — Что такое осень",
 lyrics:"Em       Am\nЧто такое осень — это небо\nD          G\nПлачущее небо под ногами\nC          Am\nВ лужах разлетаются птицы\nH7         Em\nС облаками",
 fav:false
 },
 {
-id:3,title:"Дворовая — Пачка сигарет",
+id:3,
+title:"Дворовая — Пачка сигарет",
 lyrics:"Am        C\nЯ сижу и смотрю в чужое небо\nD          F\nИз окна, из окна\nAm         C\nИ не вижу ни одной знакомой звезды\nD          F\nЯ был почти слеп",
 fav:false
 }
@@ -72,140 +110,215 @@ fav:false
 
 let data;
 try{
-data=JSON.parse(localStorage.getItem('mySongs'))||initialSongs;
-}catch(e){data=initialSongs;}
+ const saved=localStorage.getItem('mySongs');
+ data=saved?JSON.parse(saved):initialSongs;
+ if(!Array.isArray(data)) data=initialSongs;
+}catch(e){
+ data=initialSongs;
+}
 
 let filter='all';
+let openedSong=null;
 let editing=null;
 let shifts={};
 
 function persist(){
-localStorage.setItem('mySongs',JSON.stringify(data));
+ localStorage.setItem('mySongs',JSON.stringify(data));
 }
 
 function escapeHTML(s){
-return String(s).replace(/[&<>"']/g,c=>({
-'&':'&amp;','<':'&lt;','>':'&gt;',
-'"':'&quot;',"'":'&#39;'
-}[c]));
+ return String(s).replace(/[&<>"']/g,c=>({
+ '&':'&amp;',
+ '<':'&lt;',
+ '>':'&gt;',
+ '"':'&quot;',
+ "'":'&#39;'
+ }[c]));
 }
 
-function transpose(text,steps){
-const notes=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-return text.replace(/\b([A-H])([#b]?)([^ \n\r]*)/g,(match,root,acc,suffix)=>{
-let note=root==='H'?'B':root;
-if(acc==='#')note+='#';
-if(acc==='b')note=notes[(notes.indexOf(note)-1+12)%12];
-let i=notes.indexOf(note);
-if(i<0)return match;
-let next=notes[(i+steps+120)%12];
-return next+suffix;
-});
+function setFilter(f){
+ filter=f;
+ showSongs();
 }
 
 function showSongs(){
-let openedSong = null;
 
-function showSongs(){
-let q=document.getElementById('search').value.toLowerCase();
+ const q=document.getElementById('search').value.toLowerCase();
 
-let list=data.filter(s=>
-s.title.toLowerCase().includes(q)&&
-(filter==='all'||s.fav)
-);
+ const list=data.filter(s=>
+ s.title.toLowerCase().includes(q)&&
+ (filter==='all'||s.fav)
+ );
 
-document.getElementById('songs').innerHTML=list.map(s=>{
-let shift=shifts[s.id]||0;
-let opened=openedSong===s.id;
+ document.getElementById('songs').innerHTML=list.map(s=>{
 
-return `
-<div class="song">
-<h2 onclick="toggleSong(${s.id})" style="cursor:pointer">
-${escapeHTML(s.title)} ${opened?'▲':'▼'}
-</h2>
+ const opened=openedSong===s.id;
+ const shift=shifts[s.id]||0;
 
-${opened?`
-<div class="tools">
-<button onclick="favorite(${s.id})">${s.fav?'⭐':'☆'}</button>
-<button onclick="changeKey(${s.id},-1)">− Тон</button>
-<button onclick="changeKey(${s.id},1)">＋ Тон</button>
-<button class="secondary" onclick="editSong(${s.id})">✏️</button>
-<button class="secondary" onclick="deleteSong(${s.id})">🗑</button>
-</div>
-<small>Транспонирование: ${shift>0?'+':''}${shift} полутонов</small>
-<div class="chords">${escapeHTML(transpose(s.lyrics,shift))}</div>
-`:''}
-</div>`;
-}).join('')||'<p>Песен не найдено.</p>';
+ return `
+ <div class="song">
+
+ <div class="song-head" onclick="toggleSong(${s.id})">
+ <h2>${escapeHTML(s.title)}</h2>
+ <span class="arrow">${opened?'▲':'▼'}</span>
+ </div>
+
+ ${opened?`
+ <div class="song-body">
+
+ <div class="tools">
+ <button onclick="favorite(${s.id})">${s.fav?'⭐':'☆'}</button>
+ <button onclick="changeKey(${s.id},-1)">− Тон</button>
+ <button onclick="changeKey(${s.id},1)">＋ Тон</button>
+ <button class="secondary" onclick="editSong(${s.id})">✏️</button>
+ <button class="secondary" onclick="deleteSong(${s.id})">🗑</button>
+ </div>
+
+ <small>Изменение тональности: ${shift>0?'+':''}${shift} полутонов</small>
+
+ <div class="chords">${escapeHTML(transpose(s.lyrics,shift))}</div>
+
+ </div>
+ `:''}
+
+ </div>
+ `;
+ }).join('')||'<div class="empty">Песен пока нет</div>';
 }
 
 function toggleSong(id){
-openedSong=openedSong===id?null:id;
-showSongs();
+ openedSong=openedSong===id?null:id;
+ showSongs();
 }
 
 function favorite(id){
-let s=data.find(x=>x.id===id);
-s.fav=!s.fav;
-persist();showSongs();
+ const s=data.find(x=>x.id===id);
+ s.fav=!s.fav;
+ persist();
+ showSongs();
+}
+
+function transpose(text,steps){
+
+ if(!steps)return text;
+
+ const notes=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+ function moveChord(chord){
+
+ const match=chord.match(/^([A-H])([#b]?)(.*)$/);
+ if(!match)return chord;
+
+ let root=match[1].toUpperCase();
+ if(root==='H')root='B';
+
+ let accidental=match[2];
+ let suffix=match[3];
+
+ let note=root+accidental;
+ let index=notes.indexOf(note);
+
+ if(index===-1 && accidental==='b'){
+ index=(notes.indexOf(root)-1+12)%12;
+ }
+
+ if(index===-1)return chord;
+
+ let next=notes[(index+steps+120)%12];
+ return next+suffix;
+ }
+
+ return text.split('\n').map(line=>{
+
+ const tokens=line.trim().split(/\s+/);
+
+ const isChordLine=tokens.length>0&&tokens.every(token=>
+ /^(?:[A-H](?:#|b)?)(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\([^)]+\))?(?:\/[A-H](?:#|b)?)?$/i.test(token)
+ );
+
+ if(!isChordLine)return line;
+
+ return line.replace(/\S+/g,moveChord);
+
+ }).join('\n');
 }
 
 function changeKey(id,n){
-shifts[id]=(shifts[id]||0)+n;
-showSongs();
+ shifts[id]=(shifts[id]||0)+n;
+ showSongs();
 }
 
 function newSong(){
-editing=null;
-document.getElementById('formTitle').textContent='Новая песня';
-document.getElementById('title').value='';
-document.getElementById('lyrics').value='';
-document.getElementById('form').classList.remove('hidden');
-document.getElementById('form').scrollIntoView();
+ editing=null;
+ document.getElementById('formTitle').textContent='Новая песня';
+ document.getElementById('title').value='';
+ document.getElementById('lyrics').value='';
+ document.getElementById('form').classList.remove('hidden');
+ document.getElementById('form').scrollIntoView();
 }
 
 function editSong(id){
-let s=data.find(x=>x.id===id);
-editing=id;
-document.getElementById('formTitle').textContent='Редактировать песню';
-document.getElementById('title').value=s.title;
-document.getElementById('lyrics').value=s.lyrics;
-document.getElementById('form').classList.remove('hidden');
-document.getElementById('form').scrollIntoView();
+ const s=data.find(x=>x.id===id);
+ editing=id;
+
+ document.getElementById('formTitle').textContent='Редактировать песню';
+ document.getElementById('title').value=s.title;
+ document.getElementById('lyrics').value=s.lyrics;
+
+ document.getElementById('form').classList.remove('hidden');
+ document.getElementById('form').scrollIntoView();
 }
 
 function saveSong(){
-let title=document.getElementById('title').value.trim();
-let lyrics=document.getElementById('lyrics').value.trim();
-if(!title||!lyrics){
-alert('Заполни название и текст песни!');
-return;
-}
-if(editing!==null){
-let s=data.find(x=>x.id===editing);
-s.title=title;s.lyrics=lyrics;
-}else{
-data.push({id:Date.now(),title,lyrics,fav:false});
-}
-persist();
-closeForm();
-showSongs();
+
+ const title=document.getElementById('title').value.trim();
+ const lyrics=document.getElementById('lyrics').value.trim();
+
+ if(!title||!lyrics){
+ alert('Заполни название и текст песни!');
+ return;
+ }
+
+ if(editing!==null){
+ const s=data.find(x=>x.id===editing);
+ s.title=title;
+ s.lyrics=lyrics;
+ }else{
+ data.push({
+ id:Date.now(),
+ title:title,
+ lyrics:lyrics,
+ fav:false
+ });
+ }
+
+ persist();
+ closeForm();
+ openedSong=editing!==null?editing:data[data.length-1].id;
+ showSongs();
 }
 
 function deleteSong(id){
-if(!confirm('Удалить эту песню?'))return;
-data=data.filter(s=>s.id!==id);
-delete shifts[id];
-persist();showSongs();
+ if(!confirm('Удалить эту песню?'))return;
+
+ data=data.filter(s=>s.id!==id);
+ delete shifts[id];
+
+ openedSong=null;
+ persist();
+ showSongs();
 }
 
 function closeForm(){
-document.getElementById('form').classList.add('hidden');
-editing=null;
+ document.getElementById('form').classList.add('hidden');
+ editing=null;
 }
 
 document.getElementById('search').addEventListener('input',showSongs);
+
 showSongs();
+
 </script>
 </body>
 </html>
+
