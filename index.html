@@ -1,0 +1,54 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мой песенник</title>
+<style>
+body{margin:0;background:#171717;color:#fff;font-family:Arial}
+header{background:#242424;padding:20px;text-align:center}
+h1{color:#ffb52e;margin:0}
+main{padding:16px;max-width:700px;margin:auto}
+input,button{padding:13px;border:0;border-radius:8px;font-size:16px}
+input{width:100%;box-sizing:border-box;margin:12px 0;background:#333;color:white}
+button{background:#ffb52e;color:#171717;font-weight:bold;margin:4px}
+.song{background:#252525;padding:16px;border-radius:12px;margin-top:15px}
+.chords{color:#ffb52e;font-weight:bold;white-space:pre-wrap;line-height:2}
+.lyrics{white-space:pre-wrap;line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+<h1>🎸 МОЙ ПЕСЕННИК</h1>
+<p>Песни под гитару</p>
+</header>
+<main>
+<input id="search" placeholder="🔍 Найти песню..." oninput="showSongs()">
+<div id="songs"></div>
+</main>
+<script>
+const data=[
+{
+title:"Кино — Кукушка",
+chords:"Am        C\nПесен ещё ненаписанных сколько\nG          Dm\nСкажи, кукушка, пропой\nAm          C\nВ городе мне жить или на выселках\nG          Dm\nКамнем лежать или гореть звездой",
+},
+{
+title:"ДДТ — Что такое осень",
+chords:"Em       Am\nЧто такое осень — это небо\nD          G\nПлачущее небо под ногами\nC          Am\nВ лужах разлетаются птицы\nH7         Em\nС облаками"
+},
+{
+title:"Дворовая — Пачка сигарет",
+chords:"Am        C\nЯ сижу и смотрю в чужое небо\nD          F\nИз окна, из окна\nAm         C\nИ не вижу ни одной знакомой звезды\nD          F\nЯ был почти слеп"
+}
+];
+function showSongs(){
+let q=document.getElementById('search').value.toLowerCase();
+document.getElementById('songs').innerHTML=data.filter(s=>s.title.toLowerCase().includes(q)).map(s=>`
+<div class="song"><h2>${s.title}</h2><div class="chords">${s.chords}</div></div>`).join('');
+}
+showSongs();
+</script>
+</body>
+</html>
+```
