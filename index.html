@@ -323,7 +323,52 @@ function deleteSong(id){
  persist();
  showSongs();
 }
+function openImport(){
+ document.getElementById('importBox').classList.remove('hidden');
+ document.getElementById('importBox').scrollIntoView();
+}
 
+function closeImport(){
+ document.getElementById('importBox').classList.add('hidden');
+}
+
+function importSongs(){
+ const text=document.getElementById('importText').value.trim();
+
+ if(!text){
+  alert('Вставь песни!');
+  return;
+ }
+
+ const blocks=text.split(/^\s*===ПЕСНЯ===\s*$/m);
+ let added=0;
+
+ blocks.forEach(block=>{
+  const lines=block.trim().split('\n');
+  const title=lines.shift()?.trim();
+  const lyrics=lines.join('\n').trim();
+
+  if(!title||!lyrics)return;
+
+  if(data.some(s=>s.title.toLowerCase()===title.toLowerCase()))return;
+
+  data.push({
+   id:Date.now()+added,
+   title:title,
+   lyrics:lyrics,
+   fav:false
+  });
+
+  added++;
+ });
+
+ persist();
+ document.getElementById('importText').value='';
+ closeImport();
+ showSongs();
+
+ alert('Добавлено песен: '+added);
+}
 function closeForm(){
  document.getElementById('form').classList.add('hidden');
  editing=null;
